@@ -57,17 +57,13 @@ async function connectBattlePass() {
 
         device = await navigator.bluetooth.requestDevice({
 
-            filters: [
-                {
-                    name: "BEYBLADE_TOOL001"
-                }
-            ],
+        acceptAllDevices: true,
 
-            optionalServices: [
-                SERVICE_UUID
-            ]
+        optionalServices: [
+            SERVICE_UUID
+        ]
 
-        });
+    });
 
         addLog("Device selected: " + device.name);
 
