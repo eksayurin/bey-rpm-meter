@@ -4,6 +4,8 @@ const SERVICE_UUID =
 const NOTIFY_UUID =
     "55c4f002-f8eb-11ec-b939-0242ac120002";
 
+let launchStartTime = null;
+
 let device = null;
 let server = null;
 let characteristic = null;
@@ -116,18 +118,44 @@ async function connectBattlePass() {
 
 
 function handleNotification(event) {
+    const value = event.target.value;
 
-    const value =
-        event.target.value;
+    const now = performance.now();
 
-    const hex =
-        bytesToHex(value);
+    if (bytes[0] === 0xA0 && launchStartTime === null) {
+        launchStartTime = now;
+    }
 
-    addLog(hex);
+    const timestamp =
+        launchStartTime === null
+            ? 0
+            : now - launchStartTime;
 
-    console.log("BLE:", hex);
+    const bytes = new Uint8Array(
+        value.buffer,
+        value.byteOffset,
+        value.byteLength
+    );
+
+    const hex = bytesToHex(value);
+
+    const packetType = bytes[0]
+        .toString(16)
+        .padStart(2, "0")
+        .toUpperCase();
+
+    const values = decodeUInt16LE(bytes);
+
+    addLog(
+        `[${timestamp}] ${hex}`
+    );
+
+    console.log("BLE Packet:", {
+        timestamp: timestamp,
+        type: packetType,
+        values: values
+    });
 }
-
 
 function disconnect() {
 
